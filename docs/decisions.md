@@ -40,6 +40,10 @@ here without blocking on approval. Each entry can be revisited.
 | D-33 | 2026-12-03 | Metrics: dependency-free Prometheus text at `/metrics` (route-template labels, optional bearer token) | Low cardinality, no new dependency; `prometheus_client` later if multi-process |
 | D-34 | 2026-12-03 | Accessibility verified by component patterns + role-based E2E locators; automated axe audit deferred | Time-boxed; recommended next step |
 | D-35 | 2026-12-03 | Playwright E2E runs against real backend/DB with the stub provider on ports 8001/3100 | Exercises the full stack without external calls |
+| D-36 | 2026-12-03 | Light / dark / system theme via a `.dark` class on `<html>` that re-maps the Tailwind palette variables in `globals.css` (plus `bg-surface`/`bg-background` tokens), instead of per-component `dark:` classes. Choice stored in `localStorage` (`qc-theme`), applied by an inline head script before paint; read with `useSyncExternalStore` | One place to theme every screen; no flash of the wrong theme; follows OS changes and syncs across tabs. Charts and code blocks use their own fixed/validated colours |
+| D-37 | 2026-12-03 | The DB session dependency is `scope="function"`, so the transaction commits **before** the response is sent | With FastAPI's default request scope the commit ran after responding: clients could see "200 published" then read the old draft, or get a 200 for a change whose commit failed. Regression test: `test_changes_are_committed_before_the_response` |
+| D-38 | 2026-12-03 | UI feedback: toasts for action results (errors on validation/upload stay inline), skeleton loaders for lists, keyboard shortcuts on the take-quiz screen (←/→, 1–9/A–I, T/F); animations disabled under `prefers-reduced-motion` | More responsive feel without hiding errors next to the fields they belong to |
+| D-39 | 2026-12-03 | `cn()` only joins classes (no tailwind-merge); responsive show/hide goes on wrapper elements, not on component `className` | Avoids a dependency; a conflicting `hidden` would otherwise lose to a component's own `inline-flex` |
 
 ## Deployment provider
 

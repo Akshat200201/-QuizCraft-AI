@@ -97,20 +97,20 @@ export function AppShell({ children }: { children: ReactNode }) {
             <NavLinks pathname={pathname} />
           </nav>
           <div className="ml-auto flex items-center gap-2">
-            <ButtonLink href="/quizzes/new" size="sm" className="hidden sm:inline-flex">
-              Create quiz
-            </ButtonLink>
-            <ThemeToggle className="hidden sm:inline-flex" />
+            {/* Visibility lives on wrappers: `cn` joins classes without resolving conflicts,
+                so a `hidden` passed to a component that sets its own display would lose. */}
+            <div className="hidden items-center gap-2 sm:flex">
+              <ButtonLink href="/quizzes/new" size="sm">
+                Create quiz
+              </ButtonLink>
+              <ThemeToggle />
+            </div>
             <span className="hidden text-sm text-zinc-600 lg:inline">{user.display_name}</span>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={signOut}
-              loading={signingOut}
-              className="hidden md:inline-flex"
-            >
-              Sign out
-            </Button>
+            <div className="hidden md:block">
+              <Button variant="ghost" size="sm" onClick={signOut} loading={signingOut}>
+                Sign out
+              </Button>
+            </div>
             <button
               type="button"
               className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-zinc-700 transition-colors hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-indigo-600 md:hidden"
@@ -142,10 +142,12 @@ export function AppShell({ children }: { children: ReactNode }) {
               <NavLinks pathname={pathname} vertical />
             </nav>
             <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-zinc-200 pt-3">
-              <ButtonLink href="/quizzes/new" size="sm" className="sm:hidden">
-                Create quiz
-              </ButtonLink>
-              <ThemeToggle className="sm:hidden" />
+              <div className="flex items-center gap-2 sm:hidden">
+                <ButtonLink href="/quizzes/new" size="sm">
+                  Create quiz
+                </ButtonLink>
+                <ThemeToggle />
+              </div>
               <span className="text-sm text-zinc-600">{user.display_name}</span>
               <Button
                 variant="ghost"

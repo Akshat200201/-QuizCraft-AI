@@ -18,6 +18,9 @@ Current status: **MVP Phases 0–6 implemented.** Users can:
 - review and edit the questions;
 - publish, take and get deterministic grading;
 - view results, history and the dashboard.
+- switch between light, dark and system themes on every screen (toggle in the header, auth
+  pages and landing page; also under Profile → Appearance);
+- answer quizzes from the keyboard (←/→ to move, 1–9 or A–I to choose, T/F for true/false).
 
 See [docs/requirements-traceability.md](docs/requirements-traceability.md).
 

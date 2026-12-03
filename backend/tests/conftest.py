@@ -50,9 +50,9 @@ async def _add_csrf_header(request: Request) -> None:
             request.headers["X-CSRF-Token"] = value
 
 
-def new_client(app: FastAPI) -> AsyncClient:
+def new_client(app: FastAPI, *, raise_app_exceptions: bool = True) -> AsyncClient:
     return AsyncClient(
-        transport=ASGITransport(app=app),
+        transport=ASGITransport(app=app, raise_app_exceptions=raise_app_exceptions),
         base_url="http://testserver",
         event_hooks={"request": [_add_csrf_header]},
     )

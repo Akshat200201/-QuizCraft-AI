@@ -184,3 +184,39 @@ async def test_csrf_required_for_mutations(db_app: FastAPI, user_client: AsyncCl
         raw.cookies = user_client.cookies
         response = await raw.post("/api/v1/quizzes", json={"title": "No CSRF"})
     assert response.status_code == 403
+
+
+async def test_changes_are_committed_before_the_response(
+    db_app: FastAPI, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A failed commit must surface as an error, never as a 200 for a change that was lost.
+
+    Regression: with a request-scoped session dependency FastAPI committed *after* sending
+    the response, so clients saw "published" and then read the old draft back.
+    """
+    from sqlalchemy.ext.asyncio import AsyncSession
+
+    from tests.conftest import new_client, register
+
+    async with new_client(db_app, raise_app_exceptions=False) as user_client:
+        await register(user_client)
+        quiz = await manual_quiz(user_client)
+        qid = quiz["id"]
+        await user_client.post(f"/api/v1/quizzes/{qid}/questions", json=single_choice())
+
+        async def failing_commit(self: AsyncSession) -> None:
+            raise RuntimeError("simulated commit failure")
+
+        with monkeypatch.context() as patch:
+            patch.setattr(AsyncSession, "commit", failing_commit)
+            response = await user_client.post(f"/api/v1/quizzes/{qid}/publish")
+        assert response.status_code == 500
+        assert "simulated" not in response.text  # safe, generic error body
+
+        # Nothing was published, and a follow-up read sees the committed state.
+        current = await user_client.get(f"/api/v1/quizzes/{qid}")
+        assert current.json()["status"] == "draft"
+        published = await user_client.post(f"/api/v1/quizzes/{qid}/publish")
+        assert published.status_code == 200
+        after = await user_client.get(f"/api/v1/quizzes/{qid}")
+        assert after.json()["status"] == "published"

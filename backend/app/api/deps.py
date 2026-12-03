@@ -54,7 +54,10 @@ def get_service_context(request: Request) -> ServiceContext:
 SettingsDep = Annotated[Settings, Depends(get_app_settings)]
 ServiceContextDep = Annotated[ServiceContext, Depends(get_service_context)]
 EngineDep = Annotated[AsyncEngine, Depends(get_engine)]
-DbSessionDep = Annotated[AsyncSession, Depends(get_db_session)]
+# scope="function": the session commits *before* the response is sent. With the default
+# request scope FastAPI runs yield-dependency teardown after responding, so a client could
+# see "200 published" and then read the old row (or the commit could fail after a 200).
+DbSessionDep = Annotated[AsyncSession, Depends(get_db_session, scope="function")]
 RateLimiterDep = Annotated[RateLimiter, Depends(get_rate_limiter)]
 
 
